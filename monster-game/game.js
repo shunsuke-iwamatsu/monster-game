@@ -20,14 +20,7 @@ let gameOverTimer = null;
 // =========================
 // 初期値：盤面データ
 // =========================
-const board = [
-
- [100,0,0,0],
- [100,0,0,0],
- [100,0,0,0],
- [100,0,0,0]
-
-];
+const board = [];
 
 // =========================
 // 初期値：画像テーブル（モンスター）
@@ -210,7 +203,6 @@ function canMerge(a, b)
 // =========================
 // 関数：ゲームオーバー判定
 // =========================
-
 function isGameOver()
 {
     // 空きマス確認
@@ -263,34 +255,63 @@ function isGameOver()
 }
 
 // =========================
-// 関数：結果画面
+// 関数：初期値モンスターの抽選
 // =========================
-function showResultScreen()
+function initializeBoard()
 {
-    document
-        .getElementById(
-            "game-container"
-        )
-        .style.display =
-        "none";
+    // 全マスを0で初期化
+    board.length = 0;
 
-    document
-        .getElementById(
-            "result-screen"
-        )
-        .style.display =
-        "block";
+    for(let y = 0; y < GRID_SIZE; y++)
+    {
+        const row = [];
 
-    document
-        .getElementById(
-            "final-score"
-        )
-        .innerText =
-        calculateScore()
-        .toLocaleString()
-        + " 点";
+        for(let x = 0; x < GRID_SIZE; x++)
+        {
+            row.push(0);
+        }
 
-    drawResultBoard();
+        board.push(row);
+    }
+
+    // 初期配置するモンスター
+    const starters = [
+        100, // 赤タマゴ
+        101, // 青タマゴ
+        1,   // Lv1
+        1    // Lv1
+    ];
+
+    for(const monster of starters)
+    {
+        const emptyCells = [];
+
+        for(let y = 0; y < GRID_SIZE; y++)
+        {
+            for(let x = 0; x < GRID_SIZE; x++)
+            {
+                if(board[y][x] === 0)
+                {
+                    emptyCells.push({
+                        x: x,
+                        y: y
+                    });
+                }
+            }
+        }
+
+        const cell =
+            emptyCells[
+                Math.floor(
+                    Math.random()
+                    *
+                    emptyCells.length
+                )
+            ];
+
+        board[cell.y][cell.x] =
+            monster;
+    }
 }
 
 // =========================
@@ -686,24 +707,34 @@ function drawNextMonster() {
     }
 }
 
+
 // =========================
-// 描画：結果画面表示
+// 描画：結果画面
 // =========================
 function showResultScreen()
 {
-    document.getElementById(
-        "game-container"
-    ).style.display = "none";
+    document
+        .getElementById(
+            "game-container"
+        )
+        .style.display =
+        "none";
 
-    document.getElementById(
-        "result-screen"
-    ).style.display = "block";
+    document
+        .getElementById(
+            "result-screen"
+        )
+        .style.display =
+        "block";
 
-    document.getElementById(
-        "final-score"
-    ).textContent =
+    document
+        .getElementById(
+            "final-score"
+        )
+        .innerText =
         calculateScore()
-        .toLocaleString();
+        .toLocaleString()
+        + "点";
 
     drawResultBoard();
 }
@@ -1097,6 +1128,8 @@ function moveDown() {
 // =========================
 // 初回描画
 // =========================
+initializeBoard();
+
 nextMonster =
     getRandomMonster();
     
